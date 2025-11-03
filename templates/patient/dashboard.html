@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Dashboard - MediConnect HMS</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      body {
+        background-color: #f0f8ff;
+      } /* Light, welcoming background */
+      .dashboard-header {
+        background-color: #007bff; /* Primary blue color */
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+      }
+      .appointment-card {
+        border-left: 5px solid #007bff;
+      }
+      .history-card {
+        border-left: 5px solid #28a745;
+      }
+      .status-Booked {
+        background-color: #007bff;
+        color: white;
+      }
+      .status-Completed {
+        background-color: #28a745;
+        color: white;
+      }
+      .status-Cancelled {
+        background-color: #dc3545;
+        color: white;
+      }
+      .table-scroll {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+      .doctor-list-card {
+        border-left: 5px solid #17a2b8; /* Info color for doctors */
+      }
+      .dept-card {
+        border-left: 5px solid #007bff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <div
+        class="dashboard-header d-flex justify-content-between align-items-center"
+      >
+        <h1><i class="fas fa-user-injured mr-2"></i> Patient Portal</h1>
+        <h4>Welcome, {{ current_user.full_name }}!</h4>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="mb-4">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} fade show">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+
+      <div class="row mb-5">
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('doctor_search') }}"
+            class="btn btn-primary btn-lg btn-block shadow"
+          >
+            <i class="fas fa-calendar-plus mr-1"></i> Book New Appointment
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('patient_profile') }}"
+            class="btn btn-info btn-lg btn-block shadow"
+          >
+            <i class="fas fa-user-cog mr-1"></i> Update My Profile
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('logout') }}"
+            class="btn btn-warning btn-lg btn-block shadow"
+          >
+            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+          </a>
+        </div>
+      </div>
+
+      <h3 class="mb-3 text-secondary">
+        <i class="fas fa-hospital mr-2"></i> Browse Services
+      </h3>
+      <div class="row mb-5">
+        <div class="col-lg-6">
+          <div class="card shadow dept-card h-100">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0">
+                <i class="fas fa-hospital-alt mr-2"></i> Available Departments
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                {% for dept in departments %}
+                <div class="col-md-6 mb-3">
+                  <div class="alert alert-light border-primary p-2">
+                    <h6 class="text-primary font-weight-bold mb-0">
+                      {{ dept.dept_name }}
+                    </h6>
+                  </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center text-muted p-3">
+                  No departments have been set up by the Admin yet.
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card shadow doctor-list-card h-100">
+            <div class="card-header bg-info text-white">
+              <h5 class="mb-0">
+                <i class="fas fa-user-md mr-2"></i> Our Specialist Doctors
+              </h5>
+            </div>
+            <div class="card-body p-0 table-scroll">
+              <ul class="list-group list-group-flush mb-0">
+                {% for doctor in active_doctors %}
+                <li
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <div>
+                    <strong class="text-info"
+                      >Dr. {{ doctor.full_name }}</strong
+                    >
+                    <span class="badge badge-secondary ml-2"
+                      >{{ doctor.specialization }}</span
+                    >
+                  </div>
+                  <a
+                    href="{{ url_for('doctor_search') }}?search_term={{ doctor.full_name }}"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    View Slots
+                  </a>
+                </li>
+                {% else %}
+                <li class="list-group-item text-center text-muted p-4">
+                  No doctors currently active in the system.
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h3 class="mb-3 mt-4 text-secondary">
+        <i class="fas fa-calendar-alt mr-2"></i> My Appointments
+      </h3>
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card shadow mb-4 appointment-card">
+            <div class="card-header bg-primary text-white">
+              <i class="fas fa-clock mr-1"></i> Upcoming Appointments ({{
+              upcoming_appointments | length }})
+            </div>
+            <div class="card-body p-0 table-scroll">
+              <table class="table table-striped table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Date & Time</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for appt in upcoming_appointments %}
+                  <tr>
+                    <td>
+                      {{ appt.appointment_date.strftime('%Y-%m-%d') }}<br>
+                      {{ appt.appointment_time.strftime('%H:%M') }} - {{ appt.appointment_end_time.strftime('%H:%M') }}
+                    </td>
+                    <td>Dr. {{ appt.doctor.full_name }}</td>
+                    <td>
+                      <span class="badge status-{{ appt.status }}"
+                        >{{ appt.status }}</span
+                      >
+                    </td>
+                    <td>
+                      <a
+                        href="{{ url_for('cancel_appointment', appointment_id=appt.appointment_id) }}"
+                        class="btn btn-sm btn-danger"
+                        onclick="return confirm('Are you sure you want to cancel this appointment?');"
+                        title="Cancel Appointment"
+                      >
+                        <i class="fas fa-times"></i> Cancel
+                      </a>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="4" class="text-center text-muted p-4">
+                      No upcoming appointments scheduled.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card shadow mb-4 history-card">
+            <div class="card-header bg-success text-white">
+              <i class="fas fa-history mr-1"></i> Treatment History ({{
+              past_appointments | length }})
+            </div>
+            <div class="card-body p-0 table-scroll">
+              <table class="table table-striped table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for appt in past_appointments %}
+                  <tr>
+                    <td>{{ appt.appointment_date.strftime('%Y-%m-%d') }}</td>
+                    <td>Dr. {{ appt.doctor.full_name }}</td>
+                    <td>
+                      {% if appt.treatments %}
+                      <span class="badge badge-success"
+                        >{{ appt.treatments[0].diagnosis | default('Diagnosis
+                        recorded', true) }}</span
+                      >
+                      {% else %}
+                      <span class="badge badge-warning">Notes Pending</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if appt.treatments %}
+                      <button
+                        class="btn btn-sm btn-info view-details-btn"
+                        data-toggle="modal"
+                        data-target="#historyModal"
+                        data-diagnosis="{{ appt.treatments[0].diagnosis }}"
+                        data-prescription="{{ appt.treatments[0].prescription }}"
+                        data-notes="{{ appt.treatments[0].doctor_notes }}"
+                        title="View Treatment Details"
+                      >
+                        <i class="fas fa-eye"></i>
+                      </button>
+                      {% else %}
+                      <button class="btn btn-sm btn-info" disabled>N/A</button>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="4" class="text-center text-muted p-4">
+                      No completed appointments found.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="historyModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="historyModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title" id="historyModalLabel">
+              Treatment Details
+            </h5>
+            <button
+              type="button"
+              class="close text-white"
+              data-dismiss="modal"
+              aria-label="Close"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <h5 class="text-success">
+              <i class="fas fa-stethoscope"></i> Diagnosis
+            </h5>
+            <p id="modal_diagnosis" class="alert alert-secondary"></p>
+
+            <h5 class="text-success mt-4">
+              <i class="fas fa-capsules"></i> Prescription
+            </h5>
+            <p id="modal_prescription" class="alert alert-secondary"></p>
+
+            <h5 class="text-success mt-4">
+              <i class="fas fa-sticky-note"></i> Doctor Notes
+            </h5>
+            <p id="modal_notes" class="alert alert-secondary"></p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+      // Script to populate the history modal with treatment data
+      $(document).ready(function () {
+        $(".view-details-btn").on("click", function () {
+          var diagnosis = $(this).data("diagnosis");
+          var prescription = $(this).data("prescription");
+          var notes = $(this).data("notes");
+
+          $("#modal_diagnosis").text(diagnosis);
+          $("#modal_prescription").text(prescription);
+          $("#modal_notes").text(notes);
+        });
+      });
+    </script>
+  </body>
+</html>

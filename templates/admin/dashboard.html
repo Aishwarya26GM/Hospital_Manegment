@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - MediConnect HMS</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      body {
+        background-color: #f4f7f6;
+      }
+      .sidebar {
+        height: 100vh;
+        background-color: #343a40; /* Dark background */
+        padding-top: 20px;
+        color: white;
+        position: fixed;
+      }
+      .sidebar a {
+        color: #adb5bd;
+        padding: 10px 15px;
+        display: block;
+        text-decoration: none;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      .sidebar a:hover,
+      .sidebar .active {
+        color: white;
+        background-color: #495057;
+        border-left: 3px solid #dc3545; /* Admin accent color */
+      }
+      .content {
+        margin-left: 250px; /* Offset by sidebar width */
+        padding: 20px;
+      }
+      .metric-card {
+        border-left: 5px solid;
+        border-radius: 8px;
+        transition: transform 0.3s;
+      }
+      .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .card-body h4 {
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <div class="sidebar col-md-3 col-lg-2 p-0">
+        <h4 class="text-center py-3 mb-4 border-bottom text-danger">
+          HMS Admin
+        </h4>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link active" href="{{ url_for('admin_dashboard') }}">
+              <i class="fas fa-chart-line mr-2"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('manage_doctors') }}">
+              <i class="fas fa-user-md mr-2"></i> Doctor Management
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('manage_patients') }}">
+              <i class="fas fa-users mr-2"></i> Patient Records
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('manage_appointments') }}">
+              <i class="fas fa-calendar-alt mr-2"></i> All Appointments
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('logout') }}">
+              <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content flex-grow-1">
+        <div
+          class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2"
+        >
+          {% if current_user.is_authenticated %}
+          <h1>Welcome, {{ current_user.full_name }}!</h1>
+          {% else %}
+          <h1>Admin Dashboard</h1>
+          {% endif %}
+          <small class="text-muted">System Status: Operational</small>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %}
+        <div class="mb-4">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }} fade show" role="alert">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <h3 class="mb-4 text-secondary">System Overview</h3>
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div class="card metric-card" style="border-left-color: #007bff">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted text-uppercase">Total Doctors</h6>
+                    <h4 class="display-4">
+                      {{ doctors_count if doctors_count is not none else 'N/A'
+                      }}
+                    </h4>
+                  </div>
+                  <i class="fas fa-user-md fa-3x text-info"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="card metric-card" style="border-left-color: #28a745">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted text-uppercase">
+                      Registered Patients
+                    </h6>
+                    <h4 class="display-4">
+                      {{ patients_count if patients_count is not none else 'N/A'
+                      }}
+                    </h4>
+                  </div>
+                  <i class="fas fa-users fa-3x text-success"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="card metric-card" style="border-left-color: #ffc107">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted text-uppercase">
+                      Total Appointments
+                    </h6>
+                    <h4 class="display-4">
+                      {{ appointments_count if appointments_count is not none
+                      else 'N/A' }}
+                    </h4>
+                  </div>
+                  <i class="fas fa-calendar-check fa-3x text-warning"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-md-12">
+            <div class="card shadow">
+              <div class="card-header bg-primary text-white">
+                <i class="fas fa-bell mr-2"></i> Quick Actions & Recent Activity
+              </div>
+              <div class="card-body">
+                <p>
+                  This area will display recent appointments, login attempts, or
+                  system health charts (Optional Feature: Chart JS).
+                </p>
+                <a href="#" class="btn btn-sm btn-outline-danger"
+                  >View System Logs</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  </body>
+</html>

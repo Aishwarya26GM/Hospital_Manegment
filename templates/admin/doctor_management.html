@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctor Management - Admin</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      /* (Assuming you are using the sidebar structure from dashboard.html) */
+      body {
+        margin-left: 250px;
+        padding: 20px;
+      }
+      .table-responsive {
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      .active-status {
+        color: green;
+        font-weight: bold;
+      }
+      .inactive-status {
+        color: red;
+        font-weight: bold;
+      }
+      .card-header {
+        background-color: #007bff;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <h1 class="mb-4 text-primary">
+        <i class="fas fa-user-md mr-2"></i> Doctor Management
+      </h1>
+      <p class="text-muted">
+        Manage all doctor profiles, specializations, and account status
+        (active/blacklisted).
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="mb-4">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} fade show">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+
+      <!-- Search Form -->
+      <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+          <i class="fas fa-search mr-1"></i> Search Doctors
+        </div>
+        <div class="card-body">
+          <form method="GET" action="{{ url_for('manage_doctors') }}">
+            <div class="form-row align-items-end">
+              <div class="form-group col-md-5">
+                <label for="search_term">Name or Specialization</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="search_term"
+                  name="search_term"
+                  value="{{ search_term if search_term }}"
+                  placeholder="Search by doctor name or specialization"
+                />
+              </div>
+              <div class="form-group col-md-4">
+                <label for="status_filter">Status Filter</label>
+                <select class="form-control" id="status_filter" name="status_filter">
+                  <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                  <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                  <option value="blacklisted" {% if status_filter == 'blacklisted' %}selected{% endif %}>Blacklisted</option>
+                </select>
+              </div>
+              <div class="form-group col-md-3">
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fas fa-search"></i> Search
+                </button>
+                <a
+                  href="{{ url_for('manage_doctors') }}"
+                  class="btn btn-outline-secondary btn-block mt-1"
+                >
+                  Clear Filters
+                </a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mb-3">
+        <h3>Registered Doctors (Found: {{ doctors|length }})</h3>
+        <button
+          type="button"
+          class="btn btn-success"
+          data-toggle="modal"
+          data-target="#addDoctorModal"
+        >
+          <i class="fas fa-plus-circle mr-1"></i> Add New Doctor
+        </button>
+      </div>
+
+      <div class="card shadow mb-4">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped">
+              <thead class="thead-dark sticky-top">
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Specialization</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                  <td>{{ doctor.doctor_id }}</td>
+                  <td>{{ doctor.full_name }}</td>
+                  <td>{{ doctor.email }}</td>
+                  <td>
+                    {{ doctor.department.dept_name if doctor.department else
+                    'N/A' }}
+                  </td>
+                  <td>{{ doctor.contact_no }}</td>
+                  <td>
+                    {% if doctor.is_active %}
+                    <span class="active-status">Active</span>
+                    {% else %}
+                    <span class="inactive-status">Blacklisted</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <button
+                      class="btn btn-sm btn-info edit-doctor-btn"
+                      data-toggle="modal"
+                      data-target="#editDoctorModal"
+                      data-id="{{ doctor.doctor_id }}"
+                      data-name="{{ doctor.full_name }}"
+                      data-email="{{ doctor.email }}"
+                      data-contact="{{ doctor.contact_no }}"
+                      data-dept="{{ doctor.dept_id }}"
+                      data-active="{{ 'true' if doctor.is_active else 'false' }}"
+                    >
+                      <i class="fas fa-edit"></i>
+                    </button>
+
+                    <a
+                      href="{{ url_for('delete_doctor', doctor_id=doctor.doctor_id) }}"
+                      class="btn btn-sm btn-danger"
+                      onclick="return confirm('Are you sure you want to remove/blacklist this doctor?');"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="7" class="text-center text-muted">
+                    No doctor profiles found.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% include 'admin/doctor_modals.html' %}
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+      // Script to populate the Edit Modal with existing doctor data
+      $(document).ready(function () {
+        $(".edit-doctor-btn").on("click", function () {
+          var id = $(this).data("id");
+          var name = $(this).data("name");
+          var email = $(this).data("email");
+          var contact = $(this).data("contact");
+          var dept = $(this).data("dept");
+          var active = $(this).data("active");
+
+          // Set form action URL dynamically
+          $("#editDoctorForm").attr(
+            "action",
+            '{{ url_for("edit_doctor_post", doctor_id=0) }}'.replace("0", id)
+          );
+
+          // Populate fields
+          $("#edit_doctor_id").val(id);
+          $("#edit_full_name").val(name);
+          $("#edit_email").val(email);
+          $("#edit_contact_no").val(contact);
+          $("#edit_dept_id").val(dept);
+
+          // Set checkbox/switch state
+          $("#edit_is_active").prop("checked", active === "true");
+        });
+      });
+    </script>
+  </body>
+</html>

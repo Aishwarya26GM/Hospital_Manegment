@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Complete Visit - Appointment #{{ appointment.appointment_id }}
+    </title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      body {
+        background-color: #f0f8ff;
+      }
+      .form-card {
+        border-top: 5px solid #28a745;
+      }
+      .patient-info {
+        background-color: #e9ecef;
+        border-radius: 5px;
+        padding: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <div
+        class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
+      >
+        <h1 class="text-success">
+          <i class="fas fa-file-medical mr-2"></i> Patient Visit Completion
+        </h1>
+        <a
+          href="{{ url_for('doctor_dashboard') }}"
+          class="btn btn-outline-secondary"
+        >
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="mb-4">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} fade show">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+
+      <div class="card shadow mb-4 form-card">
+        <div class="card-header bg-white">
+          <h4 class="mb-0">
+            Appointment Details (ID: {{ appointment.appointment_id }})
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="patient-info mb-4">
+            <h5 class="text-primary">
+              Patient: {{ appointment.patient.full_name }} (ID: {{
+              appointment.patient_id }})
+            </h5>
+            <p class="mb-1">
+              Scheduled: **{{ appointment.appointment_date.strftime('%Y-%m-%d')
+              }}** at **{{ appointment.appointment_time }}**
+            </p>
+            <p>
+              Reason for Visit:
+              <em>{{ appointment.note | default('N/A', true) }}</em>
+            </p>
+            <a
+              href="{{ url_for('view_patient_history', patient_id=appointment.patient_id) }}"
+              class="btn btn-sm btn-outline-info"
+            >
+              <i class="fas fa-history"></i> View Full Patient History
+            </a>
+          </div>
+
+          <form
+            method="POST"
+            action="{{ url_for('complete_appointment_post', appointment_id=appointment.appointment_id) }}"
+          >
+            <h5 class="text-success mt-4 mb-3">
+              <i class="fas fa-notes-medical"></i> Treatment & Notes
+            </h5>
+
+            <div class="form-group">
+              <label for="diagnosis">Diagnosis</label>
+              <textarea
+                class="form-control"
+                name="diagnosis"
+                rows="3"
+                required
+                placeholder="Enter the official medical diagnosis here."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="prescription">Prescription</label>
+              <textarea
+                class="form-control"
+                name="prescription"
+                rows="3"
+                placeholder="List medications, dosage, and instructions (e.g., Drug X, 500mg, Twice Daily)."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="doctor_notes">Doctor's Private Notes</label>
+              <textarea
+                class="form-control"
+                name="doctor_notes"
+                rows="3"
+                placeholder="Internal notes, follow-up schedule, etc."
+              ></textarea>
+            </div>
+
+            <div class="text-center mt-5">
+              <button type="submit" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-check-circle mr-1"></i> Finalize Visit & Save
+                Treatment
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  </body>
+</html>

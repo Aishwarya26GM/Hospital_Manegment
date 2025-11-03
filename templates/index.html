@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HMS - Unified Health Management</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa; /* Light background */
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .jumbotron-unique {
+        background-image: linear-gradient(
+          135deg,
+          #007bff 0%,
+          #0056b3 100%
+        ); /* Blue gradient */
+        color: white;
+        padding: 4rem 2rem;
+        margin-bottom: 0;
+        border-radius: 0 0 15px 15px; /* Subtle curve at the bottom */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .role-card {
+        border: none;
+        border-radius: 10px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 100%; /* Ensures uniform height */
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+      .role-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+      }
+      .card-icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+      /* Role-specific color accents for uniqueness */
+      .card-admin .card-icon {
+        color: #dc3545;
+      } /* Red for Admin */
+      .card-doctor .card-icon {
+        color: #28a745;
+      } /* Green for Doctor */
+      .card-patient .card-icon {
+        color: #ffc107;
+      } /* Yellow for Patient */
+      .text-unique-blue {
+        color: #007bff;
+      }
+      .feature-list {
+        list-style: none;
+        padding-left: 0;
+      }
+      .feature-list li::before {
+        content: "✓";
+        color: #28a745;
+        font-weight: bold;
+        display: inline-block;
+        width: 1em;
+        margin-left: -1em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top"
+    >
+      <a class="navbar-brand text-unique-blue" href="{{ url_for('home') }}">
+        <i class="fas fa-hospital-alt"></i> <strong>MediConnect HMS</strong>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-toggle="collapse"
+        data-target="#navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item">
+            <a
+              class="nav-link btn btn-outline-success"
+              href="{{ url_for('patient_register') }}"
+            >
+              <i class="fas fa-user-plus"></i>
+              <strong>New Patient Register</strong>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="jumbotron-unique text-center">
+      <h1 class="display-4">
+        <strong>Unified Health Management System</strong>
+      </h1>
+      <p class="lead">
+        Simplifying hospital operations and patient care with seamless digital
+        integration.
+      </p>
+      <hr class="my-4 bg-light" />
+      <a
+        class="btn btn-warning btn-lg shadow"
+        href="#role-selection"
+        role="button"
+      >
+        <strong>Get Started: Select Your Role</strong>
+        <i class="fas fa-arrow-down"></i>
+      </a>
+    </header>
+
+    <section id="role-selection" class="container py-5">
+      <h2 class="text-center mb-5 text-secondary">
+        <strong>Access Portal: Who Are You?</strong>
+      </h2>
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div
+            class="card role-card card-admin text-center"
+            onclick="window.location.href='{{ url_for('admin_login') }}';"
+          >
+            <div class="card-body">
+              <i class="fas fa-user-shield card-icon"></i>
+              <h4 class="card-title">
+                <strong>Admin </strong>
+              </h4>
+              <p class="card-text text-muted">
+                Manage doctors, patients, and view all system appointments and
+                records.
+              </p>
+              <a
+                href="{{ url_for('admin_login') }}"
+                class="btn btn-danger btn-sm mt-3"
+                >Admin Login</a
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+          <div
+            class="card role-card card-doctor text-center"
+            onclick="window.location.href='{{ url_for('doctor_login') }}';"
+          >
+            <div class="card-body">
+              <i class="fas fa-user-md card-icon"></i>
+              <h4 class="card-title"><strong>Doctor Portal</strong></h4>
+              <p class="card-text text-muted">
+                View your schedule, enter diagnoses, update treatment notes, and
+                history.
+              </p>
+              <a
+                href="{{ url_for('doctor_login') }}"
+                class="btn btn-success btn-sm mt-3"
+                >Doctor Login</a
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+          <div
+            class="card role-card card-patient text-center"
+            onclick="window.location.href='{{ url_for('patient_login') }}';"
+          >
+            <div class="card-body">
+              <i class="fas fa-user card-icon"></i>
+              <h4 class="card-title"><strong>Patient Portal</strong></h4>
+              <p class="card-text text-muted">
+                Book appointments, view history, check doctor availability, and
+                update profile.
+              </p>
+              <a
+                href="{{ url_for('patient_login') }}"
+                class="btn btn-warning btn-sm mt-3"
+                >Patient Login / Register</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="container" />
+
+    <section class="container py-5">
+      <div class="row">
+        <div class="col-lg-6">
+          <h2 class="text-unique-blue mb-4">
+            <strong>Why Use MediConnect HMS?</strong>
+          </h2>
+          <p class="text-secondary">
+            Our system is designed to meet all core requirements of a modern
+            hospital management platform, ensuring efficiency and clarity for
+            all users.
+          </p>
+          <div class="p-3 bg-light rounded shadow-sm">
+            <p class="mb-0 font-weight-bold">
+              <i class="fas fa-flask text-info"></i> Built on Mandatory
+              Frameworks:
+            </p>
+            <small
+              >Flask, Jinja2, Bootstrap, and SQLite - robust and
+              reliable.</small
+            >
+          </div>
+        </div>
+        <div class="col-lg-6 mt-4 mt-lg-0">
+          <h3 class="text-secondary mb-3">
+            <strong>Core System Capabilities:</strong>
+          </h3>
+          <ul class="feature-list">
+            <li>
+              <strong>Role-Based Access:</strong> Dedicated portals for Admin,
+              Doctors, and Patients.
+            </li>
+            <li>
+              <strong>Appointment Lifecycle:</strong> Book, Reschedule, Cancel,
+              and Complete appointments.
+            </li>
+            <li>
+              <strong>Comprehensive Doctor Management:</strong> Add, Update,
+              Blacklist, and manage availability.
+            </li>
+            <li>
+              <strong>Patient History:</strong> Secure storage and retrieval of
+              diagnosis and prescriptions.
+            </li>
+            <li>
+              <strong>Efficient Search:</strong> Search doctors by
+              specialization and patients by ID/Name.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+      <p class="mb-0">
+        &copy; {{ 2025 }} Hospital Management System Project. | Secure, Simple,
+        Integrated.
+      </p>
+      <small>Developed using Flask & Bootstrap - App Dev I Submission.</small>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
