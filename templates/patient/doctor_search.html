@@ -65,7 +65,11 @@
         </div>
 
         {% if searched and doctors_with_slots %}
-            <h4 class="mb-3 text-secondary">Available Doctors on {{ appointment_date }}:</h4>
+            {% if appointment_date %}
+                <h4 class="mb-3 text-secondary">Available Doctors on {{ appointment_date }}:</h4>
+            {% else %}
+                <h4 class="mb-3 text-secondary">Available Doctors (Next 7 days):</h4>
+            {% endif %}
             
             {% for doctor in doctors_with_slots %}
             <div class="card shadow mb-3">
@@ -82,7 +86,7 @@
                                     data-toggle="modal" data-target="#bookAppointmentModal"
                                     data-doctor-id="{{ doctor.doctor_id }}"
                                     data-doctor-name="Dr. {{ doctor.full_name }}"
-                                    data-date="{{ appointment_date }}"
+                                    data-date="{{ slot.date if slot.date else appointment_date }}"
                                     data-time="{{ slot.start_time }}"
                                     data-end-time="{{ slot.end_time }}"{% endif %}>
                                     

@@ -23,8 +23,7 @@ class Admin(db.Model, UserMixin):
     def get_id(self):
         return f'A_{self.admin_id}'
 
-    # Relationships (REMOVED: login_logs = db.relationship('LoginLog', backref='admin', lazy=True))
-    # Removed to fix the NoForeignKeysError. Logs will be queried manually.
+ 
     pass
 
 
@@ -39,7 +38,7 @@ class Department(db.Model):
     description = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # Relationships
+   
     doctors = db.relationship('Doctor', backref='department', lazy=True)
 
 
@@ -132,7 +131,8 @@ class Appointment(db.Model):
 
     __table_args__ = (
         # Mandatory constraint: Prevent multiple appointments at the same date and time for the same doctor
-        db.UniqueConstraint('doctor_id', 'appointment_date', 'appointment_time', name='unique_appointment_slot'),
+        # Include `status` in the constraint so cancelled appointments do not permanently block a slot.
+        db.UniqueConstraint('doctor_id', 'appointment_date', 'appointment_time', 'status', name='unique_appointment_slot'),
     )
 
     # Relationships
