@@ -240,6 +240,19 @@ def book_appointment_post():
         appt_time = datetime.strptime(appointment_time_str, '%H:%M').time()
         appt_end_time = datetime.strptime(appointment_end_time_str, '%H:%M').time()  
 
+        # Prevent patient from booking overlapping appointments (any doctor)
+        overlapping_patient_appt = Appointment.query.filter(
+            Appointment.patient_id == current_user.patient_id,
+            Appointment.appointment_date == appt_date,
+            Appointment.status == 'Booked',
+            Appointment.appointment_time < appt_end_time,
+            Appointment.appointment_end_time > appt_time
+        ).first()
+
+        if overlapping_patient_appt:
+            flash('Booking failed. You already have an appointment that overlaps this time.', 'danger')
+            return redirect(url_for('doctor_search', appointment_date=appointment_date_str))
+
         # Check for an existing active booking for the exact same slot
         # Check for any existing appointment record for the exact same slot
         existing_any = Appointment.query.filter(
