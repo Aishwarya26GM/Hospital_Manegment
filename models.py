@@ -85,9 +85,9 @@ class DoctorAvailability(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-# ============================================================
+# ===========================================================================
 # Patient Table (UPDATED: Inherits UserMixin, Removed login_logs relationship)
-# ============================================================
+# ===========================================================================
 class Patient(db.Model, UserMixin):
     __tablename__ = 'patients'
 

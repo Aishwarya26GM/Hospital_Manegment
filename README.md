@@ -7,17 +7,22 @@ A lightweight Hospital Management System (HMS) built with Flask, SQLAlchemy and 
 - Create and activate a Python virtual environment:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3.11 -m venv .venv
+# Windows (Git Bash / PowerShell):
+#   .venv\Scripts\activate
+# Unix/macOS:
+#   source .venv/bin/activate
 ```
 
 - Install dependencies (add packages to `requirements.txt` if not present):
 
 ```bash
-pip install flask flask_sqlalchemy flask_login werkzeug
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 - Run the app:
+- This project is tested against Python 3.11. If you run into import or runtime errors (for example with SQLAlchemy), create a Python 3.11 virtualenv and reinstall dependencies as shown above.
 
 ```bash
 python3 app.py
